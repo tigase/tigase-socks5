@@ -454,6 +454,7 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 			try {
 				conn = getIOServiceInstance();
 				conn.setIOServiceListener(null);
+				conn.setSessionData(port_props);
 				conn.accept(sc);
 				serviceStarted(conn);
 				SocketThread.addSocketService(conn);

@@ -174,8 +174,10 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 
 	@Override
 	public void stop() {
+		this.releaseListeners();
 		portsConfigBean.stop();
 		super.stop();
+		sslContextContainer.stop();
 	}
 
 	@Override

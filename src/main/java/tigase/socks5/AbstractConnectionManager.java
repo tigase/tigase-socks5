@@ -19,6 +19,9 @@ package tigase.socks5;
 
 //~--- non-JDK imports --------------------------------------------------------
 
+import tigase.io.CertificateContainerIfc;
+import tigase.io.SSLContextContainer;
+import tigase.io.SSLContextContainerIfc;
 import tigase.kernel.beans.*;
 import tigase.kernel.beans.config.ConfigField;
 import tigase.kernel.beans.config.ConfigurationChangedAware;
@@ -75,6 +78,8 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 	protected Map<String, IO> services = new ConcurrentHashMap<String, IO>();
 	private long bytesReceived = 0;
 	private long bytesSent = 0;
+	@Inject
+	private CertificateContainerIfc certificateContainer;
 	private boolean initializationCompleted = false;
 	private IOServiceStatisticsGetter ioStatsGetter = new IOServiceStatisticsGetter();
 	;
@@ -83,6 +88,8 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 	@Inject
 	private PortsConfigBean portsConfigBean = null;
 	private long socketOverflow = 0;
+	@Inject(bean = "sslContextContainer")
+	private SSLContextContainerIfc sslContextContainer;
 	private LinkedList<Map<String, Object>> waitingTasks = new LinkedList<Map<String, Object>>();
 
 	//~--- methods --------------------------------------------------------------
@@ -156,7 +163,7 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 
 	@Override
 	public void register(Kernel kernel) {
-
+		kernel.registerBean(SSLContextContainer.class).exec();
 	}
 
 	@Override
@@ -456,6 +463,11 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 				conn.setIOServiceListener(null);
 				conn.setSessionData(port_props);
 				conn.accept(sc);
+				conn.setSslContextContainer(sslContextContainer);
+				conn.setCertificateContainer(certificateContainer);
+				if (getSocketType() == SocketType.ssl) {
+					conn.startSSL(false, false, false);
+				}
 				serviceStarted(conn);
 				SocketThread.addSocketService(conn);
 			} catch (IOException ex) {

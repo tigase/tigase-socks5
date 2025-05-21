@@ -220,6 +220,10 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 	 */
 	protected abstract int[] getDefaultPorts();
 
+	protected int[] getDefaultSSLPorts() {
+		return null;
+	}
+
 	/**
 	 * Returns new instance of service
 	 *
@@ -228,7 +232,24 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 	 * @throws IOException
 	 */
 	protected abstract IO getIOServiceInstance() throws IOException;
+	
+	protected HashSet<Integer> getDefPorts() {
+		HashSet<Integer> result = new HashSet<>();
+		int[] ports = getDefaultPorts();
+		int[] sslPorts = getDefaultSSLPorts();
+		if (ports != null) {
+			for (int port : ports) {
+				result.add(port);
+			}
+		}
 
+		if (sslPorts != null) {
+			for (int port : sslPorts) {
+				result.add(port);
+			}
+		}
+		return result;
+	}
 	/**
 	 * Return array of ports
 	 *
@@ -375,12 +396,18 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 		}
 	}
 
+	public static class SecPortConfigBean extends PortConfigBean {
+		public SecPortConfigBean() {
+			socket = SocketType.ssl;
+		}
+	}
+
 	@Bean(name = "connections", parent = AbstractConnectionManager.class, active = true, exportable = true)
 	public static class PortsConfigBean
 			implements RegistrarBeanWithDefaultBeanClass, Initializable {
 
 		@Inject
-		private AbstractConnectionManager connectionManager;
+		private AbstractConnectionManager<?> connectionManager;
 		private Kernel kernel;
 		@ConfigField(desc = "Ports to enable", alias = "ports")
 		private HashSet<Integer> ports;
@@ -417,19 +444,20 @@ public abstract class AbstractConnectionManager<IO extends IOService<?>>
 		@Override
 		public void initialize() {
 			if (ports == null) {
-				int[] tmp = connectionManager.getDefaultPorts();
-				if (tmp != null) {
-					ports = new HashSet<>();
-					for (int i = 0; i < tmp.length; i++) {
-						ports.add(tmp[i]);
-					}
+				ports = connectionManager.getDefPorts();
+			}
+
+			HashSet<Integer> sslPorts = new HashSet<>();
+			if (connectionManager.getDefaultSSLPorts() != null) {
+				for (int port : connectionManager.getDefaultSSLPorts()) {
+					sslPorts.add(port);
 				}
 			}
 
 			for (Integer port : ports) {
 				String name = String.valueOf(port);
 				if (kernel.getDependencyManager().getBeanConfig(name) == null) {
-					Class cls = getDefaultBeanClass();
+					Class cls = sslPorts.contains(port.intValue()) ? SecPortConfigBean.class : PortConfigBean.class;
 					kernel.registerBean(name).asClass(cls).exec();
 				}
 			}

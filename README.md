@@ -14,7 +14,6 @@
 
 <p align="center">
   <img alt="Tigase Logo" src="https://github.com/tigaseinc/website-assets/raw/master/tigase/images/tigase-logo.png?raw=true" width="25"/>
-  <img src="https://tc.tigase.net/app/rest/builds/buildType:(id:TigaseSocks5_Build)/statusIcon" width="100"/>
 </p>
 
 # What it is
@@ -33,15 +32,10 @@ Tigase Socks5 Proxy Component provides:
 When looking for support, please first search for answers to your question in the available online channels:
 
 * Our online documentation: [Tigase Docs](https://docs.tigase.net)
-* Our online forums: [Tigase Forums](https://help.tigase.net/portal/community)
-* Our online Knowledge Base [Tigase KB](https://help.tigase.net/portal/kb)
-
-If you didn't find an answer in the resources above, feel free to submit your question to either our 
-[community portal](https://help.tigase.net/portal/community) or open a [support ticket](https://help.tigase.net/portal/newticket).
 
 # Downloads
 
-You can download distribution version of Tigase XMPP Server which contains Tigase Socks5 Proxy Component directly from [here](https://github.com/tigaseinc/tigase-server/releases).
+You can download distribution version of Tigase XMPP Server which contains Tigase Socks5 Proxy Component directly from [here](https://github.com/tigase/tigase-server/releases).
 
 If you wish to downloand SNAPSHOT build of the development version of Tigase XMPP Server which contains Tigase Socks5 Proxy Component you can grab it from [here](https://build.tigase.net/nightlies/dists/latest/tigase-server-dist-max.zip).
 
